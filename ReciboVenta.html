@@ -339,8 +339,13 @@
     set("situacion",     val("Situacion"));
 
     // --- Llenar tabla de artículos desde ValeVenta y calcular Total ---
-    const productos = val("Productos").split("||");
-    const precios = val("Precios").split("||");
+    // --- Llenar tabla de artículos (soporta separador || o comas) ---
+    const rawProductos = val("Productos");
+    const rawPrecios = val("Precios");
+    const separador = rawProductos.includes("||") ? "||" : ",";
+
+    const productos = rawProductos.split(separador);
+    const precios = rawPrecios.split(separador);
     const tbody = document.getElementById("listaArticulos");
     let sumaTotal = 0;
 
@@ -358,7 +363,6 @@
         tbody.appendChild(tr);
       }
     }
-
     // Mostrar el total calculado (o usar el parámetro Total si lo envías directo desde AppSheet)
     const totalParam = val("Total");
     set("totalCompra", totalParam ? formatearMoneda(aNumero(totalParam)) : formatearMoneda(sumaTotal));
