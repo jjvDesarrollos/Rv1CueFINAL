@@ -315,7 +315,6 @@
   <div id="estado"></div>
 
   <script>
-    // Lee los datos que envía AppSheet por la URL
     const p = new URLSearchParams(location.search || location.hash.replace(/^#\??/, ""));
     const val = k => (p.get(k) || "").trim();
 
@@ -328,7 +327,10 @@
       return parseFloat(String(valor || 0).replace(/[^0-9.-]+/g, "")) || 0;
     }
 
-    const set = (id, texto) => { document.getElementById(id).textContent = texto; };
+    const set = (id, texto) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = texto;
+    };
 
     set("fecha",         val("FechaAplicacion"));
     set("idcontrato",    val("IdContrato"));
@@ -338,7 +340,6 @@
     set("proximopago",   val("ProximoPago"));
     set("situacion",     val("Situacion"));
 
-    // --- Llenar tabla de artículos desde ValeVenta y calcular Total ---
     // --- Llenar tabla de artículos (soporta separador || o comas) ---
     const rawProductos = val("Productos");
     const rawPrecios = val("Precios");
@@ -363,21 +364,25 @@
         tbody.appendChild(tr);
       }
     }
-    // Mostrar el total calculado (o usar el parámetro Total si lo envías directo desde AppSheet)
+
     const totalParam = val("Total");
     set("totalCompra", totalParam ? formatearMoneda(aNumero(totalParam)) : formatearMoneda(sumaTotal));
 
-    // Si no hay notas, no se imprime el bloque (ahorra papel)
     if (!val("NotasDelPago")) document.getElementById("bloqueNotas").style.display = "none";
 
-Usa el código con precaución.
-document.getElementById("btnImprimir").onclick = () => window.print();
-// Con &auto=1 en la URL, abre la impresión automáticamente
-if (p.get("auto") === "1") window.addEventListener("load", () => setTimeout(() => window.print(), 500));
-// Service worker para uso sin conexión
-const estado = document.getElementById("estado");
-if ("serviceWorker" in navigator) {
-navigator.serviceWorker.register("sw.js")
-.then(() => { estado.textContent = navigator.onLine ? "Listo para usar sin conexión" : "Modo sin conexión"; })
-.catch(() => { estado.textContent = "No se pudo activar el modo sin conexión"; });
-}
+    document.getElementById("btnImprimir").onclick = () => window.print();
+
+    if (p.get("auto") === "1") {
+      window.addEventListener("load", () => setTimeout(() => window.print(), 500));
+    }
+
+    const estado = document.getElementById("estado");
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js")
+        .then(reg => {
+          reg.update(); // Fuerza buscar la nueva versión del HTML
+          estado.textContent = navigator.onLine ? "Listo para usar sin conexión" : "Modo sin conexión";
+        })
+        .catch(() => { estado.textContent = "No se pudo activar el modo sin conexión"; });
+    }
+  </script>
