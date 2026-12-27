@@ -1,7 +1,8 @@
 // Cambia el número de versión cuando modifiques recibo.html, recibo-compartir.html o logo.png
-const CACHE = "recibo-v12";
+const CACHE = "recibo-v13";
 const ARCHIVOS = [
   "./recibo.html",
+  "./NvoRecVta.html",
   "./recibo-compartir.html",
   "./recibo compartir.html",
   "./ReciboVenta.html",
